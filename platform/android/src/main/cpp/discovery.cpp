@@ -120,7 +120,7 @@ Task<NetworkResult<std::optional<ResolvedService>>> PickPlatformService(
   // Use only the network and addresses delivered by the picker. A discovery scope alone does not grant access.
   auto resolved = DecodeResolution(payload);
   if (!resolved.Succeeded()) co_return Result::Failure(std::move(resolved).Error());
-  const auto network = resolved.Value().android_network_handle;
+  const auto network = resolved->android_network_handle;
   if (!network || (android_network_handle && network != android_network_handle)) {
     co_return Result::Failure({NetworkErrorCode::ResolveFailed, 0, "The selected service has no matching Android network."});
   }

@@ -78,11 +78,11 @@ template <class ImageFile> Task<IoResult<ScannedInvitation>> ReadImage(ImageFile
   for (;;) {
     auto read = co_await stream.ReadAsync(64 * 1024);
     if (!read.Succeeded()) co_return Result::Failure(std::move(read).Error());
-    if (read.Value().empty()) break;
-    if (read.Value().size() > max_image_bytes - encoded.size()) {
+    if (read->empty()) break;
+    if (read->size() > max_image_bytes - encoded.size()) {
       co_return Result::Failure({IoErrorCode::TooLarge, "The QR image exceeds 24 MiB."});
     }
-    encoded.insert(encoded.end(), read.Value().begin(), read.Value().end());
+    encoded.insert(encoded.end(), read->begin(), read->end());
   }
   try {
     const auto asset = ImageAsset::FromEncoded(std::move(encoded));

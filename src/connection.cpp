@@ -41,13 +41,13 @@ Task<NetworkResult<std::vector<Endpoint>>> ResolveTarget(DiscoveredService servi
   if (options.wifi_lease && !options.wifi_lease->AndroidNetwork()) co_return Result::Failure(LostRoute());
   if (!resolved.Succeeded()) co_return Result::Failure(resolved.Error());
 
-  const auto network = resolved.Value().android_network_handle;
+  const auto network = resolved->android_network_handle;
   if ((selected && selected != network) || (network && scope != 0 && scope != *network))
     co_return Result::Failure(WrongServiceNetwork());
   if (!selected) options.android_network_handle = network;
-  if (resolved.Value().endpoints.empty())
+  if (resolved->endpoints.empty())
     co_return Result::Failure({NetworkErrorCode::ResolveFailed, 0, "The DNS-SD service has no usable endpoints."});
-  co_return Result::Success(std::move(resolved).Value().endpoints);
+  co_return Result::Success(std::move(resolved->endpoints));
 }
 
 template<class Dial>

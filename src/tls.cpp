@@ -132,7 +132,7 @@ Task<NetworkResult<TlsConnection>> DialTlsAsync(Endpoint endpoint, TlsDialOption
   const auto lease = options.tcp.wifi_lease;
   auto dialed = co_await DialTcpAsync(std::move(endpoint), std::move(options.tcp));
   if (!dialed.Succeeded()) co_return Result::Failure(dialed.Error());
-  auto path = dialed.Value().Path();
+  auto path = dialed->Path();
   auto tls = co_await detail::ConnectSystemTls(std::move(dialed).Value(), std::move(*server));
   if (lease && !lease->AndroidNetwork())
     co_return Result::Failure({NetworkErrorCode::NetworkLost, 0, "The selected Wi-Fi network was lost."});
@@ -201,7 +201,7 @@ Task<NetworkResult<TlsConnection>> TlsListener::Accept(std::shared_ptr<detail::T
 
   auto accepted = co_await state->listener.AcceptAsync();
   if (!accepted.Succeeded()) co_return Result::Failure(accepted.Error());
-  auto path = accepted.Value().Path();
+  auto path = accepted->Path();
   auto socket = detail::TcpConnectionAccess::TakeSocket(accepted.Value());
   std::shared_ptr<detail::IdentityState> credentials;
   {

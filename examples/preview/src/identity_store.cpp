@@ -85,11 +85,11 @@ Task<NetworkResult<DeviceIdentity>> RestoreIdentity(AsyncInputStream input) {
   for (;;) {
     auto part = co_await input.ReadAsync(4096);
     if (!part.Succeeded()) co_return Result::Failure(StorageError(part.Error().message));
-    if (part.Value().empty()) break;
-    if (part.Value().size() > 4096 - blob.size()) {
+    if (part->empty()) break;
+    if (part->size() > 4096 - blob.size()) {
       co_return Result::Failure(StorageError("The saved device key is too large."));
     }
-    blob.insert(blob.end(), part.Value().begin(), part.Value().end());
+    blob.insert(blob.end(), part->begin(), part->end());
   }
   auto restored = co_await RunWorker(TransformKey, std::move(blob), false);
   if (!restored.Succeeded()) co_return Result::Failure(std::move(restored).Error());
@@ -105,7 +105,7 @@ Task<NetworkResult<DeviceIdentity>> LoadIdentity(File key, File staging) {
   if (saved.Error().code != IoErrorCode::NotFound) co_return Result::Failure(StorageError(saved.Error().message));
   auto generated = co_await DeviceIdentity::GenerateAsync();
   if (!generated.Succeeded()) co_return generated;
-  auto encoded = co_await generated.Value().ExportPrivateKeyAsync();
+  auto encoded = co_await generated->ExportPrivateKeyAsync();
   if (!encoded.Succeeded()) co_return Result::Failure(std::move(encoded).Error());
 #if (defined(__APPLE__) || defined(__linux__)) && !defined(__ANDROID__)
   auto stored = co_await RunWorker(SavePrivateKey, key.Path(), staging.Path(), std::move(encoded).Value());

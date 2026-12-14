@@ -86,8 +86,8 @@ Task<IoResult<Bytes>> ReadExact(AsyncInputStream& stream, std::size_t amount) {
   while (bytes.size() < amount) {
     auto part = co_await stream.ReadAsync(amount - bytes.size());
     if (!part.Succeeded()) co_return IoResult<Bytes>::Failure(std::move(part).Error());
-    if (part.Value().empty()) co_return IoResult<Bytes>::Failure(IoFailure("The peer closed the file stream early."));
-    bytes.insert(bytes.end(), part.Value().begin(), part.Value().end());
+    if (part->empty()) co_return IoResult<Bytes>::Failure(IoFailure("The peer closed the file stream early."));
+    bytes.insert(bytes.end(), part->begin(), part->end());
   }
   co_return IoResult<Bytes>::Success(std::move(bytes));
 }
@@ -104,16 +104,16 @@ Task<IoResult<std::uint64_t>> SendFile(AsyncOutputStream& stream, const Source& 
   for (std::uint64_t remaining = header.length; remaining != 0;) {
     auto read = co_await input.ReadAsync(static_cast<std::size_t>((std::min<std::uint64_t>)(chunk_size, remaining)));
     if (!read.Succeeded()) co_return IoResult<std::uint64_t>::Failure(std::move(read).Error());
-    if (read.Value().empty()) {
+    if (read->empty()) {
       co_return IoResult<std::uint64_t>::Failure(IoFailure("The source file changed during transfer."));
     }
-    remaining -= read.Value().size();
+    remaining -= read->size();
     written = co_await stream.WriteAsync(std::move(read).Value());
     if (!written.Succeeded()) co_return IoResult<std::uint64_t>::Failure(std::move(written).Error());
   }
   auto tail = co_await input.ReadAsync(1);
   if (!tail.Succeeded()) co_return IoResult<std::uint64_t>::Failure(std::move(tail).Error());
-  if (!tail.Value().empty()) {
+  if (!tail->empty()) {
     co_return IoResult<std::uint64_t>::Failure(IoFailure("The source file grew during transfer."));
   }
   co_return IoResult<std::uint64_t>::Success(header.length);
@@ -144,8 +144,8 @@ Task<IoResult<FileHeader>> ReceiveFile(AsyncInputStream& stream, const File& par
   for (std::uint64_t remaining = header.length; remaining != 0;) {
     auto read = co_await stream.ReadAsync(static_cast<std::size_t>((std::min<std::uint64_t>)(chunk_size, remaining)));
     if (!read.Succeeded()) co_return Result::Failure(std::move(read).Error());
-    if (read.Value().empty()) co_return Result::Failure(IoFailure("The peer closed before the file was received."));
-    remaining -= read.Value().size();
+    if (read->empty()) co_return Result::Failure(IoFailure("The peer closed before the file was received."));
+    remaining -= read->size();
     if (!hash.Update(read.Value())) co_return Result::Failure(IoFailure("Could not hash incoming data."));
     auto written = co_await output.WriteAsync(std::move(read).Value());
     if (!written.Succeeded()) co_return Result::Failure(std::move(written).Error());
@@ -233,14 +233,14 @@ Task<IoResult<TransferResult>> ExchangeFiles(TaskScope tasks, Connection connect
   if (!replied.Succeeded()) co_return Result::Failure(std::move(replied).Error());
   auto confirmed = co_await ReadExact(peer->Input(), 1);
   if (!confirmed.Succeeded()) co_return Result::Failure(std::move(confirmed).Error());
-  if (confirmed.Value().front() != receipt) co_return Result::Failure(IoFailure("The peer rejected the file."));
+  if (confirmed->front() != receipt) co_return Result::Failure(IoFailure("The peer rejected the file."));
   auto closed = co_await peer->Output().CloseAsync();
   if (!closed.Succeeded()) co_return Result::Failure(std::move(closed).Error());
   auto eof = co_await peer->Input().ReadAsync(1);
   if (!eof.Succeeded()) co_return Result::Failure(std::move(eof).Error());
-  if (!eof.Value().empty()) co_return Result::Failure(IoFailure("The peer sent data after its receipt."));
+  if (!eof->empty()) co_return Result::Failure(IoFailure("The peer sent data after its receipt."));
   exchange.completed = true;
-  co_return Result::Success({result->value().Value(), incoming.Value().length, incoming.Value().digest.ToString()});
+  co_return Result::Success({result->value().Value(), incoming->length, incoming->digest.ToString()});
 #else
   co_return Result::Failure({IoErrorCode::Unsupported, "File transfer is unavailable."});
 #endif

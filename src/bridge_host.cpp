@@ -428,10 +428,10 @@ Task<NetworkResult<WebBridgeListener>> ListenWebBridgeAsync(WebBridgeListenOptio
   if (!credentials.Succeeded()) co_return Result::Failure(credentials.Error());
   auto listening = co_await ListenTcpAsync(options.endpoint);
   if (!listening.Succeeded()) co_return Result::Failure(listening.Error());
-  auto endpoint = listening.Value().LocalEndpoint();
+  auto endpoint = listening->LocalEndpoint();
   co_return Result::Success(WebBridgeListener(std::make_shared<detail::WebBridgeListenerState>(
-      detail::WebBridgeListenerState{std::move(endpoint), std::move(credentials.Value().grant), std::move(options.origin),
-                                    std::move(listening).Value(), std::move(credentials.Value().certificate),
+      detail::WebBridgeListenerState{std::move(endpoint), std::move(credentials->grant), std::move(options.origin),
+                                    std::move(listening).Value(), std::move(credentials->certificate),
                                     {}, {}, {}})));
 #else
   co_return Result::Failure({NetworkErrorCode::Unsupported, 0, "A desktop WSS bridge is unavailable."});

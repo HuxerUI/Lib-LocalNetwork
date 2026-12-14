@@ -57,7 +57,7 @@ Task<NetworkResult<WifiScanResult>> ScanWifiAsync() {
   if constexpr (wifi_scan_supported) {
     auto scan = co_await detail::ScanPlatformWifi();
     if (!scan.Succeeded()) co_return scan;
-    auto& networks = scan.Value().networks;
+    auto& networks = scan->networks;
     std::erase_if(networks, [](const auto& network) { return !detail::ValidWifiSsid(network.ssid); });
     const auto key = [](const auto& network) {
       return std::pair<std::string_view, WifiSecurity>{network.ssid, network.security};

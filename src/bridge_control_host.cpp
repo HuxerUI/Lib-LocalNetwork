@@ -162,7 +162,7 @@ Bytes AuthorizeDial(HostSession& host, ControlReader& request) {
     auto parsed = PairingCode::Decode(code);
     if (!parsed.Succeeded() && parsed.Error().code == NetworkErrorCode::IncompatibleVersion)
       return BridgeFailure(parsed.Error());
-    if (!parsed.Succeeded() || parsed.Value().Host() != peer)
+    if (!parsed.Succeeded() || parsed->Host() != peer)
       return BridgeFailure({NetworkErrorCode::Authentication, 0, "The pairing code does not match the approved peer."});
     credential = std::move(parsed).Value();
   }
@@ -178,7 +178,7 @@ Task<Bytes> RegisterListener(HostSession& host, ControlReader& request) {
   const auto id = host.next_registration++;
   ControlWriter reply(BridgePacket::Response);
   reply.Write(id);
-  reply.Write(opened.Value().LocalEndpoint());
+  reply.Write(opened->LocalEndpoint());
   host.registrations.emplace(id,
       std::make_shared<Registration>(Registration{std::move(opened).Value(), {}}));
   co_return std::move(reply).Take();

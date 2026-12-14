@@ -619,7 +619,7 @@ Task<NetworkResult<TcpConnection>> DialTcpAsync(Endpoint endpoint, TcpDialOption
   if (!resolved.Succeeded()) co_return Result::Failure(std::move(resolved).Error());
 
   NetworkError failure{NetworkErrorCode::ConnectionFailed, 0, "No TCP addresses were available."};
-  for (auto address = resolved.Value().get(); address; address = address->ai_next) {
+  for (auto address = resolved->get(); address; address = address->ai_next) {
     if (detail::Clock::now() >= deadline) co_return Result::Failure(timeout);
     auto opened = detail::TcpSocket::Open(*address);
     if (!opened.Succeeded()) {

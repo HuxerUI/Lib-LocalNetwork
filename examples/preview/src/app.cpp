@@ -148,7 +148,7 @@ Task<NetworkResult<Connection>> ListenForPeer(
   auto listener = std::move(opened).Value();
   auto offer = listener.CreateInvite();
   if (!offer.Succeeded()) co_return Result::Failure(std::move(offer).Error());
-  auto code = offer.Value().Code();
+  auto code = offer->Code();
   auto qr = MakeInvitationQr(listener.LocalEndpoint(), code);
   state.Update([&](PreviewState& value) {
     value.status = "Listening on " + FormatEndpoint(listener.LocalEndpoint());
@@ -284,9 +284,9 @@ std::string UniqueSuffix() { return std::to_string(std::chrono::steady_clock::no
       state.Update([&](PreviewState& value) {
         value.received = destination;
         value.busy = false;
-        value.status = "Transfer verified. Sent " + std::to_string(exchanged.Value().sent) +
-                       " bytes, received " + std::to_string(exchanged.Value().received) +
-                       " bytes. SHA-256 " + exchanged.Value().received_digest;
+        value.status = "Transfer verified. Sent " + std::to_string(exchanged->sent) +
+                       " bytes, received " + std::to_string(exchanged->received) +
+                       " bytes. SHA-256 " + exchanged->received_digest;
         if (!remembered_now) value.status += " The peer could not be remembered.";
       });
       if (previous) (void)co_await previous->DeleteAsync();
@@ -305,7 +305,7 @@ std::string UniqueSuffix() { return std::to_string(std::chrono::steady_clock::no
         FinishOperation(state, FormatError(listed.Error()));
         co_return;
       }
-      const bool empty = listed.Value().empty();
+      const bool empty = listed->empty();
       state.Update([&](PreviewState& value) { value.local_addresses = std::move(listed).Value(); });
       FinishOperation(state, empty ? "No local addresses found. Enter a bind address manually." : "");
     });
