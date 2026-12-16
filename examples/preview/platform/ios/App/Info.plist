@@ -28,6 +28,11 @@
   </array>
   <key>NSCameraUsageDescription</key>
   <string>Photograph a LocalNetwork pairing QR code to connect to another device.</string>
+  <key>UIApplicationSceneManifest</key>
+  <dict>
+    <key>UIApplicationSupportsMultipleScenes</key>
+    <false/>
+  </dict>
   <key>UILaunchStoryboardName</key>
   <string>LaunchScreen</string>
   <key>UISupportedInterfaceOrientations</key>

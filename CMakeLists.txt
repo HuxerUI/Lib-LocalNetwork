@@ -11,9 +11,6 @@ endif ()
 project(local_network VERSION 0.1.1 LANGUAGES NONE)
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/HuxerUIProject.cmake")
-if (HUXERUI_PROJECT_PLAN_ONLY)
-    return()
-endif ()
 
 if (APPLE AND NOT HUXERUI_LIBRARY_GRAPH_ONLY)
     enable_language(OBJCXX)
@@ -76,22 +73,21 @@ endif ()
 huxerui_add_library(huxerui_localnetwork
         SOURCES
             ${LIBRARY_SOURCE_FILES}
-        RESOURCES
-            resources
-        RESOURCE_NAMESPACE
-            huxerui_localnetwork
+        PUBLIC_INCLUDES
+            "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+            "$<INSTALL_INTERFACE:include>"
 )
 
 add_library(HuxerUI::LocalNetwork ALIAS huxerui_localnetwork)
 
+huxerui_add_resources(huxerui_localnetwork
+        ROOT resources
+        NAMESPACE huxerui_localnetwork
+)
+
 if (HUXERUI_LIBRARY_GRAPH_ONLY)
     return()
 endif ()
-
-target_include_directories(huxerui_localnetwork PUBLIC
-        "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
-        "$<INSTALL_INTERFACE:include>"
-)
 
 if (WIN32)
     target_compile_definitions(huxerui_localnetwork PRIVATE NOMINMAX)
