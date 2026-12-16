@@ -150,6 +150,36 @@ Task<NetworkResult<std::shared_ptr<const WifiNetworkLease>>> SelectWifiRouteAsyn
 /// @return A lazy task yielding the observed association status. Other platforms use system Wi-Fi settings.
 Task<NetworkResult<WifiJoinResult>> JoinSavedWifiProfileAsync(std::string profile);
 
+/// @brief Buffered HTTP or HTTPS request sent over an Android Wi-Fi lease.
+struct WifiHttpRequest {
+  /// Absolute HTTP or HTTPS URL in UTF-8, up to 8192 bytes.
+  std::string url;
+  /// Request method. Android supports Get, Head, Post, Put, Delete, and Options.
+  HttpMethod method = HttpMethod::Get;
+  /// Request headers, up to 128 entries.
+  std::vector<HttpHeader> headers{};
+  /// Buffered request body, up to 1 MiB. Must be empty for Get and Head requests.
+  Bytes body{};
+  /// Positive deadline of at most ten minutes.
+  std::chrono::milliseconds timeout = std::chrono::seconds(30);
+
+  bool operator==(const WifiHttpRequest&) const = default;
+};
+
+/// @brief Buffered HTTP or HTTPS response received over an Android Wi-Fi lease.
+struct WifiHttpResponse {
+  /// Request URL associated with the response.
+  std::string url;
+  /// HTTP status code, including 3xx redirects and 4xx/5xx error statuses.
+  int status_code = 0;
+  /// Response headers returned by the server.
+  std::vector<HttpHeader> headers{};
+  /// Buffered response body, up to 1 MiB.
+  Bytes body{};
+
+  bool operator==(const WifiHttpResponse&) const = default;
+};
+
 /// @brief Sends one buffered HTTP or HTTPS request over the supplied Android Wi-Fi lease.
 ///
 /// DNS and all sockets use the leased network. HTTPS uses Android certificate validation. An HTTP redirect
@@ -157,10 +187,10 @@ Task<NetworkResult<WifiJoinResult>> JoinSavedWifiProfileAsync(std::string profil
 /// The request and response bodies are each limited to 1 MiB. The platform adapter supports GET, HEAD, POST,
 /// PUT, DELETE, and OPTIONS. Provide a positive deadline of at most ten minutes. Android app network security
 /// policy applies to cleartext HTTP.
-/// @param request HTTP method, absolute URL, headers, body, and deadline.
+/// @param request HTTP method, absolute URL, headers, buffered body, and deadline.
 /// @param network Lease returned by JoinWifiAsync() or SelectWifiRouteAsync().
-/// @return A lazy task yielding an HTTP response, including HTTP error statuses, or a NetworkError.
-Task<NetworkResult<HttpResponse>> SendWifiHttpAsync(
-    HttpRequest request, std::shared_ptr<const WifiNetworkLease> network);
+/// @return A lazy task yielding a buffered HTTP response, including HTTP error statuses, or a NetworkError.
+Task<NetworkResult<WifiHttpResponse>> SendWifiHttpAsync(
+    WifiHttpRequest request, std::shared_ptr<const WifiNetworkLease> network);
 
 } // namespace huxerui::localnetwork

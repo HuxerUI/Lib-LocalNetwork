@@ -103,6 +103,8 @@ export namespace huxerui::localnetwork {
     using huxerui::localnetwork::WebBridgeListener;
     using huxerui::localnetwork::WebBridgeListenerRegistration;
     using huxerui::localnetwork::WebBridgePolicy;
+    using huxerui::localnetwork::WifiHttpRequest;
+    using huxerui::localnetwork::WifiHttpResponse;
     using huxerui::localnetwork::WifiJoinMode;
     using huxerui::localnetwork::WifiJoinRequest;
     using huxerui::localnetwork::WifiJoinResult;

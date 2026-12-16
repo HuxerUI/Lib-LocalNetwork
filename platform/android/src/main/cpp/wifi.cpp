@@ -118,9 +118,9 @@ Task<NetworkResult<std::shared_ptr<const WifiNetworkLease>>> SelectPlatformWifiR
   co_return RetainRoute(std::move(module), std::move(observed));
 }
 
-Task<NetworkResult<HttpResponse>> SendPlatformWifiHttp(
-    HttpRequest request, std::shared_ptr<const WifiNetworkLease> network) {
-  using Result = NetworkResult<HttpResponse>;
+Task<NetworkResult<WifiHttpResponse>> SendPlatformWifiHttp(
+    WifiHttpRequest request, std::shared_ptr<const WifiNetworkLease> network) {
+  using Result = NetworkResult<WifiHttpResponse>;
   const char* method = nullptr;
   switch (request.method) {
     case HttpMethod::Get: method = "GET"; break;
@@ -140,7 +140,7 @@ Task<NetworkResult<HttpResponse>> SendPlatformWifiHttp(
   }
   PlatformPayload arguments = PlatformPayload::Object{
       {"url", request.url}, {"method", method}, {"headers", std::move(headers)},
-      {"body", std::move(request.body)}, {"timeout", request.timeout->count()}};
+      {"body", std::move(request.body)}, {"timeout", request.timeout.count()}};
   auto received = co_await module->Call("http", std::move(arguments));
   if (!network->AndroidNetwork()) {
     co_return Result::Failure({NetworkErrorCode::NetworkLost, 0, "The selected Wi-Fi network was lost."});
@@ -149,7 +149,7 @@ Task<NetworkResult<HttpResponse>> SendPlatformWifiHttp(
     co_return Result::Failure(WifiFailure(*error, NetworkErrorCode::ConnectionFailed));
   }
   const auto& fields = std::get<PlatformPayload>(received).AsObject();
-  HttpResponse response{.url = std::move(request.url), .status_code = static_cast<int>(fields.at("status").AsInteger())};
+  WifiHttpResponse response{.url = std::move(request.url), .status_code = static_cast<int>(fields.at("status").AsInteger())};
   for (const auto& header : fields.at("headers").AsList()) {
     const auto& values = header.AsObject();
     response.headers.push_back({std::string(values.at("name").AsString()), std::string(values.at("value").AsString())});

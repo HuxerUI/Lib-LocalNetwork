@@ -34,8 +34,8 @@ inline constexpr bool wifi_profile_supported = false;
 #endif
 #ifdef __ANDROID__
 Task<NetworkResult<std::shared_ptr<const WifiNetworkLease>>> SelectPlatformWifiRoute(std::string ssid);
-Task<NetworkResult<HttpResponse>> SendPlatformWifiHttp(
-    HttpRequest request, std::shared_ptr<const WifiNetworkLease> network);
+Task<NetworkResult<WifiHttpResponse>> SendPlatformWifiHttp(
+    WifiHttpRequest request, std::shared_ptr<const WifiNetworkLease> network);
 #endif
 void InstallPlatformWifi(ApplicationContext& context);
 

@@ -352,7 +352,7 @@ When the user joins via Android settings, call `SelectWifiRouteAsync()` with the
 
 Use `JoinSavedWifiProfileAsync()` for an existing Windows WLAN profile name or Linux NetworkManager profile UUID. The operating system manages the profile and its credentials, including enterprise authentication. Other platforms use system Wi-Fi settings for saved profiles. [Windows WLAN connection parameters](https://learn.microsoft.com/en-us/windows/win32/api/wlanapi/ns-wlanapi-wlan_connection_parameters) · [NetworkManager D-Bus API](https://networkmanager.dev/docs/api/latest/gdbus-org.freedesktop.NetworkManager.html)
 
-For accessory HTTP on Android, `SendWifiHttpAsync()` in the Wi-Fi API accepts the same lease and a HuxerUI `HttpRequest`. It uses Android's network-scoped HTTP connection and certificate validation. The API buffers up to 1 MiB per body and returns redirect responses to the caller, which can validate the target and submit another request on the same lease. [Public Wi-Fi API](../include/huxerui/local_network_wifi.h) · [Android network-scoped HTTP](https://developer.android.com/reference/android/net/Network)
+For accessory HTTP on Android, `SendWifiHttpAsync()` in the Wi-Fi API accepts the same lease and a `WifiHttpRequest` and returns a `WifiHttpResponse`. It uses Android's network-scoped HTTP connection and certificate validation. The API buffers up to 1 MiB per body and returns redirect responses to the caller, which can validate the target and submit another request on the same lease. [Public Wi-Fi API](../include/huxerui/local_network_wifi.h) · [Android network-scoped HTTP](https://developer.android.com/reference/android/net/Network)
 
 ### Wi-Fi setup in Preview
 

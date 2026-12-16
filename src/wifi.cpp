@@ -117,12 +117,12 @@ Task<NetworkResult<WifiJoinResult>> JoinSavedWifiProfileAsync(std::string profil
 #endif
 }
 
-Task<NetworkResult<HttpResponse>> SendWifiHttpAsync(HttpRequest request, std::shared_ptr<const WifiNetworkLease> network) {
-  using Result = NetworkResult<HttpResponse>;
+Task<NetworkResult<WifiHttpResponse>> SendWifiHttpAsync(WifiHttpRequest request, std::shared_ptr<const WifiNetworkLease> network) {
+  using Result = NetworkResult<WifiHttpResponse>;
   if (request.url.size() > 8192 || !detail::ValidUtf8Text(request.url) ||
       !(request.url.starts_with("http://") || request.url.starts_with("https://")) ||
-      !request.timeout || *request.timeout <= std::chrono::milliseconds::zero() ||
-      *request.timeout > std::chrono::minutes(10) || request.body.size() > max_http_body ||
+      request.timeout <= std::chrono::milliseconds::zero() ||
+      request.timeout > std::chrono::minutes(10) || request.body.size() > max_http_body ||
       request.headers.size() > 128 || !std::ranges::all_of(request.headers, ValidHttpHeader) ||
       ((request.method == HttpMethod::Get || request.method == HttpMethod::Head) && !request.body.empty())) {
     co_return Result::Failure({NetworkErrorCode::InvalidEndpoint, 0, "Invalid accessory HTTP request."});
